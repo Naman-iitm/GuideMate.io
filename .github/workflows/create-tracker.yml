@@ -1,198 +1,139 @@
-name: Create labels and production issues
+name: Add contributor-ready GuideMate issues
 
 on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/create-tracker.yml"
+      - ".github/workflows/create-50-issues.yml"
   workflow_dispatch:
 
 permissions:
   issues: write
 
 jobs:
-  create-tracker:
+  create-issues:
     runs-on: ubuntu-latest
     steps:
-      - name: Create labels, milestone, and issues
+      - name: Create 50 scoped issues
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const { owner, repo } = context.repo;
+            if (owner.toLowerCase() !== "naman-iitm" || repo.toLowerCase() !== "guidemate.io") {
+              throw new Error(`This batch is intended for Naman-iitm/GuideMate.io, not ${owner}/${repo}.`);
+            }
 
-            const labels = [
-              { name: "priority/p0", color: "b60205", description: "Launch blocker; do not launch before this is resolved." },
-              { name: "priority/p1", color: "d93f0b", description: "High priority; required for a dependable public launch." },
-              { name: "priority/p2", color: "fbca04", description: "Important production follow-up." },
-              { name: "priority/p3", color: "0e8a16", description: "Nice-to-have improvement." },
-              { name: "area/brand", color: "5319e7", description: "Brand, content, and asset rights." },
-              { name: "area/onboarding", color: "1d76db", description: "Signup and username reservation." },
-              { name: "area/search", color: "0052cc", description: "Expert discovery and search." },
-              { name: "area/automation", color: "0e8a16", description: "CI and regression checks." },
-              { name: "area/accessibility", color: "e4e669", description: "Keyboard, screen reader, contrast, and motion." },
-              { name: "area/performance", color: "ff7619", description: "Build and asset performance." },
-              { name: "area/seo", color: "c5def5", description: "Canonical domain and search/social metadata." },
-              { name: "area/privacy", color: "006b75", description: "Privacy and user trust." },
-              { name: "type/production-readiness", color: "6f42c1", description: "Work required before production launch." }
+            // Add two focused labels if missing; the rest already exist from the first tracker run.
+            const extraLabels = [
+              { name: "area/ui", color: "a2eeef", description: "Responsive layout and interface behavior." },
+              { name: "area/content", color: "d876e3", description: "Copy, consistency, and content quality." }
             ];
-
-            const milestoneTitle = "Production readiness";
-            const issues = [
-              {
-                title: "Production blocker: establish an original brand and rights-cleared content",
-                labels: ["priority/p0", "area/brand", "type/production-readiness", "enhancement"],
-                body: `## Why this matters
-            The repository describes the site as a close clone of topmate.io. Before a commercial launch, establish a distinct GuideMate identity and confirm that the copy, design, brand elements, and every asset can be used. A disclaimer alone does not establish those rights.
-
-            ## Acceptance criteria
-            - [ ] Replace source-specific copy and confusingly similar presentation with original GuideMate content and design.
-            - [ ] Confirm rights for every image, font, logo, icon, and other third-party asset; replace anything without clear permission.
-            - [ ] Remove any wording that implies affiliation or endorsement.
-            - [ ] Record the approved brand/domain and rights decision.
-            - [ ] Obtain qualified legal review if any uncertainty remains before commercial launch.
-
-            This is a production checklist, not legal advice.`
-              },
-              {
-                title: "Implement persistent creator signup and page-slug reservation",
-                labels: ["priority/p1", "area/onboarding", "type/production-readiness", "enhancement"],
-                body: `## Context
-            Existing issue #2 and PR #3 address the false claim that a username has been reserved. This is a separate follow-up: implement real persistence after that fix lands.
-
-            ## Acceptance criteria
-            - [ ] Define and document a signup/reservation API.
-            - [ ] Validate and normalize usernames on the server and enforce uniqueness atomically.
-            - [ ] Show success only after the backend confirms the reservation; handle taken names and network errors.
-            - [ ] Add rate limiting and tests for available, taken, invalid, and failed requests.
-            - [ ] Keep privileged credentials out of browser code.`
-              },
-              {
-                title: "Connect expert search to a maintained source of truth",
-                labels: ["priority/p1", "area/search", "type/production-readiness", "enhancement"],
-                body: `## Problem
-            The current search is a small in-page demo list, not a live expert catalogue.
-
-            ## Acceptance criteria
-            - [ ] Connect production search to an authoritative, permissioned profile source, or clearly mark search as demo-only.
-            - [ ] Define loading, empty, error, retry, and ranking behavior.
-            - [ ] Do not present stale demo profiles as real availability.
-            - [ ] Add tests for normal queries, no results, and service failure.`
-              },
-              {
-                title: "Add browser smoke tests for critical interactions",
-                labels: ["priority/p1", "area/automation", "type/production-readiness", "enhancement"],
-                body: `## Goal
-            Catch regressions before changes reach the deployed page. Existing issue #4 / PR #5 already track the product-navigation bug; do not duplicate that fix.
-
-            ## Acceptance criteria
-            - [ ] Run CI checks for pull requests and pushes to main.
-            - [ ] Test product navigation/accordion, search overlay, username form, FAQ, and mobile menu.
-            - [ ] Assert no uncaught browser errors, missing assets, or horizontal overflow at mobile and desktop widths.
-            - [ ] Include the issue #4 navigation behavior as a regression test.
-            - [ ] Document how to run checks locally.`
-              },
-              {
-                title: "Audit keyboard, screen-reader, and contrast accessibility",
-                labels: ["priority/p1", "area/accessibility", "type/production-readiness", "accessibility"],
-                body: `## Goal
-            Verify the whole page with keyboard-only use and assistive technology; target WCAG 2.2 AA.
-
-            ## Acceptance criteria
-            - [ ] Menus, accordions, carousels, search, and forms work by keyboard with visible focus.
-            - [ ] Overlay focus is managed and restored; Escape behavior is consistent.
-            - [ ] Names, roles, expanded states, and live messages are announced correctly.
-            - [ ] Check contrast, zoom/reflow, reading order, and reduced motion.
-            - [ ] Run an automated accessibility scan and document manual screen-reader testing.`
-              },
-              {
-                title: "Make the self-contained build reproducible and prevent asset drift",
-                labels: ["priority/p1", "area/performance", "type/production-readiness", "enhancement"],
-                body: `## Problem
-            index.html embeds the font and photos while those source files also exist in assets/. template.html contains placeholders, but the build is not reproducible from a checked-in command.
-
-            ## Acceptance criteria
-            - [ ] Choose one source of truth for markup and source assets.
-            - [ ] Add a deterministic build that preserves the offline, self-contained output if required; otherwise use only local self-hosted assets.
-            - [ ] Fail CI when generated output is stale or placeholders remain.
-            - [ ] Measure output size and verify no third-party network dependency is introduced.`
-              },
-              {
-                title: "Finalize the production domain and SEO/social metadata",
-                labels: ["priority/p2", "area/seo", "type/production-readiness", "documentation"],
-                body: `## Acceptance criteria
-            - [ ] Choose the canonical production domain and replace every guide.io placeholder consistently.
-            - [ ] Add canonical, Open Graph, and social-card metadata plus an approved share image.
-            - [ ] Add robots.txt and sitemap.xml after the domain is confirmed.
-            - [ ] Verify the page title, description, favicon, and share preview use production URLs only.`
-              },
-              {
-                title: "Publish privacy, terms, support, and security contact information",
-                labels: ["priority/p1", "area/privacy", "type/production-readiness", "documentation"],
-                body: `## Goal
-            Give users accurate trust information before collecting real account, payment, analytics, or personal data.
-
-            ## Acceptance criteria
-            - [ ] Publish a privacy notice describing actual data flows, retention, processors, and user contact rights.
-            - [ ] Publish applicable terms covering accounts, cancellations/refunds, and payment responsibilities.
-            - [ ] Provide working support and private vulnerability-reporting routes.
-            - [ ] Add consent and retention controls before enabling non-essential analytics.
-            - [ ] Keep demo signup, booking, search, and payment actions clearly identified as demonstrations until live.`
-              }
-            ];
-
-            // Create missing labels; never overwrite labels already present.
-            for (const label of labels) {
+            for (const label of extraLabels) {
               try {
                 await github.rest.issues.getLabel({ owner, repo, name: label.name });
-                core.info(`Label already exists: ${label.name}`);
               } catch (error) {
                 if (error.status !== 404) throw error;
                 await github.rest.issues.createLabel({ owner, repo, ...label });
-                core.info(`Created label: ${label.name}`);
               }
             }
 
-            // Reuse the milestone if it already exists.
-            const milestones = await github.paginate(github.rest.issues.listMilestones, {
-              owner, repo, state: "all", per_page: 100
-            });
-            let milestone = milestones.find(m => m.title.toLowerCase() === milestoneTitle.toLowerCase());
-            if (!milestone) {
-              const response = await github.rest.issues.createMilestone({
-                owner, repo, title: milestoneTitle,
-                description: "Prioritized work required to move the static demo toward production."
-              });
-              milestone = response.data;
-              core.info(`Created milestone: ${milestoneTitle}`);
-            }
+            // These are small, non-duplicate follow-up tasks for the existing production-readiness issues #6–#13.
+            const tasks = [
+              { title: "Add a skip-to-content link for keyboard users", parent: 10, priority: "priority/p2", area: "area/accessibility", kind: "accessibility", contributor: "good first issue", goal: "Keyboard users should be able to bypass repeated navigation and jump straight to the main content.", checks: ["Add a first-focusable skip link targeting the main landmark.", "Reveal it visibly on keyboard focus and move focus to the target when activated.", "Verify the link at desktop and mobile widths."] },
+              { title: "Add consistent visible focus styles to interactive controls", parent: 10, priority: "priority/p2", area: "area/accessibility", kind: "accessibility", contributor: "good first issue", goal: "Interactive controls need an obvious focus indicator on both light and dark sections.", checks: ["Define a reusable :focus-visible treatment with sufficient contrast.", "Apply it to buttons, links, menu items, inputs, and carousel controls.", "Check focus is not clipped by overflow or card edges."] },
+              { title: "Give icon-only buttons accessible names", parent: 10, priority: "priority/p2", area: "area/accessibility", kind: "accessibility", contributor: "good first issue", goal: "Search, close, previous, next, and other icon-only controls need names that assistive technology can announce.", checks: ["Add concise accessible names to every icon-only button.", "Avoid duplicate announcements from decorative SVG contents.", "Verify names in the accessibility tree."] },
+              { title: "Hide decorative SVG artwork from screen readers", parent: 10, priority: "priority/p3", area: "area/accessibility", kind: "accessibility", contributor: "good first issue", goal: "Decorative line art and visual-only icons should not add noise to screen-reader output.", checks: ["Mark decorative SVGs as hidden from assistive technology and remove them from tab order.", "Keep meaningful icons labelled or provide adjacent text.", "Check representative sections with a screen reader."] },
+              { title: "Audit alternative text for creator and testimonial portraits", parent: 10, priority: "priority/p2", area: "area/accessibility", kind: "accessibility", contributor: "good first issue", goal: "Portraits need useful alternative text when informative and empty alt text when purely decorative.", checks: ["Review every portrait in the proof, Studio, testimonial, and CTA sections.", "Use concise contextual alt text; avoid repeating nearby names unnecessarily.", "Document any decorative image with alt=\"\"."] },
+              { title: "Keep FAQ disclosure state accurate for assistive technology", parent: 10, priority: "priority/p2", area: "area/accessibility", kind: "accessibility", contributor: "good first issue", goal: "FAQ controls and answer panels should expose their open/closed relationship accurately.", checks: ["Ensure each question uses a real button with aria-expanded and aria-controls.", "Ensure the referenced answer panel has a unique matching ID.", "Verify keyboard activation updates the state and panel visibility together."] },
+              { title: "Announce user-selected carousel changes accessibly", parent: 10, priority: "priority/p2", area: "area/accessibility", kind: "accessibility", contributor: "help wanted", goal: "When a visitor selects a creator or testimonial, the updated name and content should be discoverable without forcing repeated autoplay announcements.", checks: ["Choose a polite announcement strategy for user-triggered changes only.", "Avoid announcing every automatic rotation.", "Test the creator and testimonial selectors with a screen reader."] },
+              { title: "Pause the creator carousel when keyboard focus enters it", parent: 10, priority: "priority/p2", area: "area/accessibility", kind: "enhancement", contributor: "help wanted", goal: "Automatic creator rotation should not change the content while a visitor is interacting with the carousel.", checks: ["Pause rotation on focus or hover and resume only when appropriate.", "Provide a clear pause/resume control if automatic rotation remains enabled.", "Ensure reduced-motion preferences disable automatic movement."] },
+              { title: "Check muted-text contrast across dark sections", parent: 10, priority: "priority/p2", area: "area/accessibility", kind: "accessibility", contributor: "help wanted", goal: "Muted copy in the testimonials, FAQ, reach, and footer sections must remain readable.", checks: ["Measure contrast for each text tint against its actual background.", "Adjust shared tokens rather than adding one-off colors.", "Record the tested pairs and ratios in the accessibility notes."] },
+              { title: "Verify page reflow at 200 percent zoom and 320 pixels", parent: 10, priority: "priority/p2", area: "area/accessibility", kind: "accessibility", contributor: "help wanted", goal: "Visitors who zoom or use a narrow viewport should not lose content or need two-dimensional scrolling.", checks: ["Test key sections at 200% browser zoom and 320 CSS px width.", "Fix clipped text, overlapping controls, and unnecessary horizontal scrolling.", "Record the browser and viewport used for verification."] },
 
-            // Issue listing also returns pull requests; ignore those and avoid duplicate titles.
-            const current = await github.paginate(github.rest.issues.listForRepo, {
-              owner, repo, state: "all", per_page: 100
-            });
-            const existingTitles = new Set(
-              current.filter(item => !item.pull_request).map(item => item.title.trim().toLowerCase())
-            );
+              { title: "Prevent header navigation overflow at 320-pixel width", parent: 9, priority: "priority/p2", area: "area/ui", kind: "bug", contributor: "good first issue", goal: "The navigation should remain usable on the narrowest supported mobile screens.", checks: ["Check the header at 320, 360, and 390 CSS px.", "Keep the logo and menu control visible without horizontal page scrolling.", "Add the narrow viewport to the responsive regression checklist."] },
+              { title: "Keep the hero headline inside the viewport on small phones", parent: 9, priority: "priority/p2", area: "area/ui", kind: "bug", contributor: "good first issue", goal: "The large hero headline should fit without clipping or shrinking into unreadable text.", checks: ["Verify the headline at 320, 360, and 390 CSS px.", "Adjust wrapping or fluid sizing without changing desktop proportions.", "Check for zero horizontal overflow."] },
+              { title: "Reflow the floating booking card for narrow screens", parent: 9, priority: "priority/p2", area: "area/ui", kind: "enhancement", contributor: "good first issue", goal: "The illustrative booking card should remain readable and not cover important hero content on mobile.", checks: ["Test the card at 320 and 390 CSS px.", "Keep the offer, price, date, and confirmation legible.", "Ensure it does not overlap the hero buttons or force horizontal scrolling."] },
+              { title: "Stack hero calls to action cleanly on mobile", parent: 9, priority: "priority/p3", area: "area/ui", kind: "enhancement", contributor: "good first issue", goal: "Both hero actions should remain easy to tap when the peach panel becomes narrow.", checks: ["Verify button wrapping/stacking at 320–620 CSS px.", "Keep both labels visible and tap targets comfortably sized.", "Check spacing in portrait orientation."] },
+              { title: "Prevent product demo cards from overflowing on small screens", parent: 9, priority: "priority/p2", area: "area/ui", kind: "bug", contributor: "good first issue", goal: "The eight illustrative product demos should fit the available width on small phones.", checks: ["Check each demo type at 320 and 390 CSS px.", "Wrap long titles and controls without clipping.", "Verify the page has no horizontal overflow while demos are open."] },
+              { title: "Reflow the payment timeline for narrow screens", parent: 9, priority: "priority/p3", area: "area/ui", kind: "enhancement", contributor: "good first issue", goal: "The three-step payment path should remain understandable when displayed vertically.", checks: ["Use a clear top-to-bottom order on mobile.", "Keep connectors and labels aligned at 320–620 CSS px.", "Check the balance card does not overlap the timeline."] },
+              { title: "Improve keyboard scrolling and focus for the Studio card rail", parent: 10, priority: "priority/p3", area: "area/accessibility", kind: "enhancement", contributor: "good first issue", goal: "The horizontally scrolling Studio rail should be discoverable and operable without a pointer.", checks: ["Ensure cards can be reached and activated by keyboard.", "Provide an accessible name for any scroll controls.", "Check focus is not hidden when the rail scrolls."] },
+              { title: "Check creator proof layout at tablet breakpoints", parent: 9, priority: "priority/p3", area: "area/ui", kind: "enhancement", contributor: "good first issue", goal: "The creator list and portrait should transition smoothly between desktop and mobile layouts.", checks: ["Test widths around 620, 768, and 1024 CSS px.", "Keep the selected creator details associated with the correct portrait.", "Confirm the layout has no overlap or horizontal overflow."] },
+              { title: "Make footer link groups readable on narrow screens", parent: 9, priority: "priority/p3", area: "area/ui", kind: "enhancement", contributor: "good first issue", goal: "The multi-column footer should become a clear, scannable mobile layout.", checks: ["Check the footer at 320 and 390 CSS px.", "Keep headings and links in a logical reading order.", "Prevent long link text from colliding with adjacent content."] },
+              { title: "Apply sticky-header offsets to all in-page anchor targets", parent: 9, priority: "priority/p2", area: "area/ui", kind: "bug", contributor: "good first issue", goal: "In-page links should not position headings underneath the sticky navigation.", checks: ["Inventory internal section links and their targets.", "Apply a consistent scroll margin to the relevant headings.", "Verify direct hash links and menu navigation at desktop and mobile widths."] },
+
+              { title: "Test search overlay Escape, focus restoration, and scroll locking", parent: 9, priority: "priority/p2", area: "area/search", kind: "enhancement", contributor: "good first issue", goal: "Opening and dismissing search should preserve keyboard context and page position.", checks: ["Open search from the header and close it with Escape.", "Restore focus to the original trigger and restore page scrolling.", "Also verify close-button behavior and repeated open/close cycles."] },
+              { title: "Add a clear-search control and useful no-results state", parent: 8, priority: "priority/p2", area: "area/search", kind: "enhancement", contributor: "good first issue", goal: "Search visitors need a helpful recovery path when a query has no matches.", checks: ["Show an explicit empty state for unmatched searches.", "Provide a keyboard-accessible way to clear the query.", "Keep the empty state clear that results are demo data until live search exists."] },
+              { title: "Add keyboard navigation for expert search results", parent: 8, priority: "priority/p2", area: "area/search", kind: "accessibility", contributor: "help wanted", goal: "Search results should be selectable with arrow keys and Enter, not only by mouse.", checks: ["Support predictable up/down movement and Enter activation.", "Expose the active result to assistive technology.", "Handle empty results and Escape without losing focus context."] },
+              { title: "Add a regression test for every product menu destination", parent: 9, priority: "priority/p2", area: "area/automation", kind: "enhancement", contributor: "good first issue", goal: "Prevent the previously reported product-navigation problem from returning.", checks: ["Cover Meetings, Webinars, Cohorts, Courses, Digital Products, Packages, Priority DM, and Memberships.", "Assert each destination opens the matching accordion panel.", "Keep this test separate from the existing fix tracked by issue #4 / PR #5."] },
+              { title: "Keep product accordion state and demo panel in sync", parent: 9, priority: "priority/p2", area: "area/automation", kind: "bug", contributor: "good first issue", goal: "Changing the selected offer should never leave the previous demo visible.", checks: ["Open each offer in turn and verify only its matching demo is visible.", "Verify aria-expanded and visible panel state agree.", "Repeat the check after using a product dropdown link."] },
+              { title: "Bound the webinar seat counter and announce remaining seats", parent: 9, priority: "priority/p3", area: "area/automation", kind: "enhancement", contributor: "good first issue", goal: "The webinar demo should not allow impossible seat values and should explain changes.", checks: ["Prevent the counter from going below zero or above its maximum.", "Keep the displayed remaining seats synchronized with the count.", "Make updates understandable to keyboard and screen-reader users."] },
+              { title: "Make the Courses lesson preview keyboard accessible", parent: 10, priority: "priority/p3", area: "area/accessibility", kind: "enhancement", contributor: "good first issue", goal: "Visitors should be able to select a sample course lesson without using a pointer.", checks: ["Use semantic controls for lesson selection.", "Show the selected lesson state and preview consistently.", "Verify focus order and accessible names."] },
+              { title: "Keep creator selection details synchronized with the portrait", parent: 9, priority: "priority/p2", area: "area/automation", kind: "bug", contributor: "good first issue", goal: "Selecting a creator should update the image, name, category, and follower text as one state change.", checks: ["Exercise every creator row and previous/next control.", "Assert the portrait and all visible metadata refer to the same creator.", "Check the state remains correct after carousel rotation is paused or resumed."] },
+              { title: "Keep testimonial face, quote, portrait, and link synchronized", parent: 9, priority: "priority/p2", area: "area/automation", kind: "bug", contributor: "good first issue", goal: "A testimonial selection should not combine one person's face with another person's quote or profile link.", checks: ["Select each testimonial using the face row and previous/next controls.", "Assert the quote, author, role, portrait, and profile URL update together.", "Check active selection is exposed accessibly."] },
+              { title: "Add tests for username normalization and invalid characters", parent: 7, priority: "priority/p2", area: "area/onboarding", kind: "enhancement", contributor: "good first issue", goal: "Client-side username formatting needs predictable tests without implying that a name is reserved.", checks: ["Cover uppercase input, spaces, unsupported characters, empty input, and the length limit.", "Assert normalization is deterministic and does not claim server-side availability.", "Keep the real-reservation work tracked separately in issue #7."] },
+
+              { title: "Create an asset-rights inventory for every image, font, and icon", parent: 6, priority: "priority/p2", area: "area/brand", kind: "documentation", contributor: "good first issue", goal: "Contributors and maintainers need to know where each asset came from and whether it is approved for launch.", checks: ["List each source asset and its filename.", "Add origin, license/permission status, attribution, and replacement-needed fields.", "Mark any unverified asset as not approved for commercial launch."] },
+              { title: "Add a source-image size budget and check", parent: 11, priority: "priority/p3", area: "area/performance", kind: "enhancement", contributor: "good first issue", goal: "Prevent oversized source photos from silently inflating the self-contained artifact.", checks: ["Agree on a per-image size ceiling and document why.", "Add a small script check that reports which asset exceeds it.", "Keep the threshold easy to update when the image strategy changes."] },
+              { title: "Add a generated-HTML size budget to CI", parent: 11, priority: "priority/p2", area: "area/performance", kind: "enhancement", contributor: "help wanted", goal: "The built offline page should stay within a documented download-size budget.", checks: ["Measure the current generated HTML size and record the baseline.", "Set a justified budget and fail CI when it is exceeded.", "Print a useful size delta so maintainers can identify regressions."] },
+              { title: "Check that generated HTML contains no missing or unresolved assets", parent: 11, priority: "priority/p2", area: "area/performance", kind: "enhancement", contributor: "good first issue", goal: "The standalone build should not ship unresolved template placeholders or broken image/font data.", checks: ["Verify all expected placeholders are replaced exactly once.", "Verify the generated artifact contains the expected image and font data URLs.", "Add a clear failure message naming a missing source file or placeholder."] },
+              { title: "Document how contributors update offline source assets", parent: 11, priority: "priority/p3", area: "area/performance", kind: "documentation", contributor: "good first issue", goal: "A newcomer should be able to replace an image or font and regenerate the page without guessing.", checks: ["Document supported filenames and dimensions for the source photos.", "Show the exact build and verification commands.", "Explain that external CDN assets are not allowed in the offline artifact."] },
+              { title: "Evaluate lazy-loading without breaking the self-contained preview", parent: 11, priority: "priority/p3", area: "area/performance", kind: "enhancement", contributor: "help wanted", goal: "Determine whether below-the-fold image decoding can be deferred while preserving the offline single-file requirement.", checks: ["Measure the current page before changing loading behavior.", "Prototype a strategy and confirm it actually reduces work for the browser.", "Do not add remote requests or regress the standalone preview; document the result even if no code change is justified."] },
+              { title: "Verify system-font fallback when the embedded Inter font fails", parent: 11, priority: "priority/p3", area: "area/performance", kind: "enhancement", contributor: "good first issue", goal: "The page should remain readable and usable if a browser cannot decode the embedded font.", checks: ["Simulate a font-load failure in a browser test.", "Check headline fit, button labels, and body wrapping with the fallback stack.", "Fix any overflow or unreadable text without adding a CDN fallback."] },
+              { title: "Add an internal-link and fragment integrity check", parent: 9, priority: "priority/p2", area: "area/automation", kind: "enhancement", contributor: "good first issue", goal: "Navigation and footer links should not point to missing in-page sections.", checks: ["Collect local fragment links and target IDs from the HTML.", "Fail the check when a local target is missing or duplicated.", "Exclude intentional external links and explain any approved exceptions."] },
+              { title: "Set a measured mobile Lighthouse performance budget", parent: 11, priority: "priority/p3", area: "area/performance", kind: "enhancement", contributor: "help wanted", goal: "Performance targets should be based on a repeatable baseline, not an unverified claim.", checks: ["Capture a reproducible mobile Lighthouse baseline.", "Choose realistic performance thresholds and document the test environment.", "Add the check to CI or a documented release checklist without making CI flaky."] },
+              { title: "Remove unused CSS and JavaScript with visual checks", parent: 11, priority: "priority/p3", area: "area/performance", kind: "enhancement", contributor: "help wanted", goal: "Reduce maintenance cost and page weight without accidentally removing a live interaction.", checks: ["Identify unused rules/handlers with a repeatable method.", "Remove only confirmed dead code in small, reviewable changes.", "Compare representative desktop and mobile screenshots and rerun smoke checks."] },
+
+              { title: "Add Open Graph and social-card metadata after the domain is approved", parent: 12, priority: "priority/p2", area: "area/seo", kind: "enhancement", contributor: "good first issue", goal: "Shared GuideMate links should show accurate title, description, and approved imagery.", checks: ["Wait for the canonical hostname and final brand assets to be approved.", "Add Open Graph and social-card metadata using absolute production URLs.", "Verify the card contains no staging hostname or unapproved third-party branding."] },
+              { title: "Add robots.txt and sitemap.xml for the canonical domain", parent: 12, priority: "priority/p2", area: "area/seo", kind: "enhancement", contributor: "good first issue", goal: "Search crawlers need a small, accurate set of crawl instructions once the production domain is known.", checks: ["Use the approved canonical domain in the sitemap.", "Do not list staging or placeholder URLs.", "Verify the files are served successfully by the chosen host."] },
+              { title: "Prevent staging deployments from being indexed", parent: 12, priority: "priority/p2", area: "area/seo", kind: "enhancement", contributor: "help wanted", goal: "Preview deployments should not compete with the eventual canonical production page in search results.", checks: ["Decide how the host distinguishes preview and production deployments.", "Apply noindex protection only to non-production previews.", "Verify the production deployment remains crawlable after the canonical domain is approved."] },
+              { title: "Standardize GuideMate casing, dates, and rupee formatting", parent: 6, priority: "priority/p3", area: "area/content", kind: "enhancement", contributor: "good first issue", goal: "Brand spelling and Indian currency/date formats should be consistent across page copy and demo cards.", checks: ["Inventory visible brand-name variants and date/currency strings.", "Use one approved GuideMate spelling and formatting style.", "Check that the rupee symbol and dates render correctly with the embedded font and fallback."] },
+              { title: "Verify and document every numeric marketing claim", parent: 6, priority: "priority/p1", area: "area/content", kind: "documentation", contributor: "help wanted", goal: "Production copy must not present unverified booking, payout, rating, or creator-count figures as GuideMate facts.", checks: ["List all numerical claims shown in the page.", "Record an owner and evidence/source for each approved claim.", "Remove or clearly label any claim that cannot be verified before launch."] },
+              { title: "Label booking, payment, and search examples as demonstrations", parent: 13, priority: "priority/p2", area: "area/privacy", kind: "enhancement", contributor: "good first issue", goal: "Visitors should not mistake static mock cards for real transactions or live marketplace results.", checks: ["Add concise demo-only language near booking, payment, and search examples.", "Do not imply a booking, payout, account, or search result was persisted.", "Check the disclosures at both mobile and desktop sizes."] },
+              { title: "Add footer links for approved privacy, terms, and support pages", parent: 13, priority: "priority/p2", area: "area/privacy", kind: "enhancement", contributor: "good first issue", goal: "Once trust documents exist, users should be able to reach them from the site footer.", checks: ["Use only published and reviewed destinations; do not add dead placeholder links.", "Make link labels clear and keyboard accessible.", "Verify the links work on mobile and desktop."] },
+              { title: "Document the site's data collection and tracking boundaries", parent: 13, priority: "priority/p2", area: "area/privacy", kind: "documentation", contributor: "good first issue", goal: "Maintainers need a concise record of what the static demo collects and what must be reviewed before adding analytics or forms.", checks: ["Inventory cookies, analytics, forms, external requests, and any future data flows.", "State clearly that no live signup/payment backend is present in the demo.", "Update the document whenever a new data processor or collection point is added."] },
+              { title: "Add an asset-license checklist to the contribution guide", parent: 6, priority: "priority/p2", area: "area/brand", kind: "documentation", contributor: "good first issue", goal: "Future contributors should not accidentally add unlicensed images, fonts, logos, or icons.", checks: ["Require source and license/permission details for new assets.", "Require attribution when a license requires it.", "Explain that uncertain assets must not be merged into a production release."] },
+              { title: "Write a release checklist for production deployment and rollback", parent: 9, priority: "priority/p3", area: "area/automation", kind: "documentation", contributor: "good first issue", goal: "A maintainer should be able to deploy and roll back the static site consistently.", checks: ["List build, link, responsive, accessibility, and domain checks before release.", "Document how to verify the deployed artifact and key interactions.", "Document the rollback path for the current hosting provider."] }
+            ];
+
+            if (tasks.length !== 50) throw new Error(`Expected exactly 50 tasks; found ${tasks.length}.`);
+            const uniqueTitles = new Set(tasks.map(task => task.title.toLowerCase()));
+            if (uniqueTitles.size !== tasks.length) throw new Error("Duplicate titles exist in this batch.");
+
+            const requestedLabels = [...new Set(tasks.flatMap(task => [task.priority, task.area, task.kind, task.contributor, "type/production-readiness"]))];
+            const repoLabels = await github.paginate(github.rest.issues.listLabelsForRepo, { owner, repo, per_page: 100 });
+            const existingLabels = new Set(repoLabels.map(label => label.name.toLowerCase()));
+            const missingLabels = requestedLabels.filter(label => !existingLabels.has(label.toLowerCase()));
+            if (missingLabels.length) throw new Error(`Missing labels; run the existing label setup first: ${missingLabels.join(", ")}`);
+
+            const currentIssues = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: "all", per_page: 100 });
+            const titles = new Set(currentIssues.filter(item => !item.pull_request).map(item => item.title.trim().toLowerCase()));
             let created = 0;
-            for (const issue of issues) {
-              if (existingTitles.has(issue.title.trim().toLowerCase())) {
-                core.info(`Issue already exists; skipped: ${issue.title}`);
+            let skipped = 0;
+            for (const task of tasks) {
+              const normalizedTitle = task.title.trim().toLowerCase();
+              if (titles.has(normalizedTitle)) {
+                core.info(`Already exists; skipped: ${task.title}`);
+                skipped += 1;
                 continue;
               }
-              const response = await github.rest.issues.create({
-                owner, repo,
-                title: issue.title,
-                body: issue.body,
-                labels: issue.labels,
-                milestone: milestone.number
-              });
-              existingTitles.add(issue.title.trim().toLowerCase());
+              const body = [
+                "## Goal",
+                task.goal,
+                "",
+                "## Acceptance criteria",
+                ...task.checks.map(check => `- [ ] ${check}`),
+                "",
+                `Related to #${task.parent}. This is a focused follow-up task, not a replacement for the parent issue.`
+              ].join("\n");
+              const labels = [task.priority, task.area, task.kind, task.contributor, "type/production-readiness"];
+              const response = await github.rest.issues.create({ owner, repo, title: task.title, body, labels });
+              titles.add(normalizedTitle);
               created += 1;
-              core.info(`Created issue #${response.data.number}: ${issue.title}`);
+              core.info(`Created #${response.data.number}: ${task.title}`);
             }
 
             await core.summary
-              .addHeading("GuideMate tracker setup complete")
-              .addRaw(`Created ${created} missing issues and ensured ${labels.length} labels. Existing matching issues and labels were left unchanged.`)
+              .addHeading("Contributor issue batch complete")
+              .addRaw(`Created ${created} issues; skipped ${skipped} titles that already existed. No existing issues or labels were modified.`)
               .write();
