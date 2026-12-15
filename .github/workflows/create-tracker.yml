@@ -1,0 +1,198 @@
+name: Create labels and production issues
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/create-tracker.yml"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  create-tracker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create labels, milestone, and issues
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+
+            const labels = [
+              { name: "priority/p0", color: "b60205", description: "Launch blocker; do not launch before this is resolved." },
+              { name: "priority/p1", color: "d93f0b", description: "High priority; required for a dependable public launch." },
+              { name: "priority/p2", color: "fbca04", description: "Important production follow-up." },
+              { name: "priority/p3", color: "0e8a16", description: "Nice-to-have improvement." },
+              { name: "area/brand", color: "5319e7", description: "Brand, content, and asset rights." },
+              { name: "area/onboarding", color: "1d76db", description: "Signup and username reservation." },
+              { name: "area/search", color: "0052cc", description: "Expert discovery and search." },
+              { name: "area/automation", color: "0e8a16", description: "CI and regression checks." },
+              { name: "area/accessibility", color: "e4e669", description: "Keyboard, screen reader, contrast, and motion." },
+              { name: "area/performance", color: "ff7619", description: "Build and asset performance." },
+              { name: "area/seo", color: "c5def5", description: "Canonical domain and search/social metadata." },
+              { name: "area/privacy", color: "006b75", description: "Privacy and user trust." },
+              { name: "type/production-readiness", color: "6f42c1", description: "Work required before production launch." }
+            ];
+
+            const milestoneTitle = "Production readiness";
+            const issues = [
+              {
+                title: "Production blocker: establish an original brand and rights-cleared content",
+                labels: ["priority/p0", "area/brand", "type/production-readiness", "enhancement"],
+                body: `## Why this matters
+            The repository describes the site as a close clone of topmate.io. Before a commercial launch, establish a distinct GuideMate identity and confirm that the copy, design, brand elements, and every asset can be used. A disclaimer alone does not establish those rights.
+
+            ## Acceptance criteria
+            - [ ] Replace source-specific copy and confusingly similar presentation with original GuideMate content and design.
+            - [ ] Confirm rights for every image, font, logo, icon, and other third-party asset; replace anything without clear permission.
+            - [ ] Remove any wording that implies affiliation or endorsement.
+            - [ ] Record the approved brand/domain and rights decision.
+            - [ ] Obtain qualified legal review if any uncertainty remains before commercial launch.
+
+            This is a production checklist, not legal advice.`
+              },
+              {
+                title: "Implement persistent creator signup and page-slug reservation",
+                labels: ["priority/p1", "area/onboarding", "type/production-readiness", "enhancement"],
+                body: `## Context
+            Existing issue #2 and PR #3 address the false claim that a username has been reserved. This is a separate follow-up: implement real persistence after that fix lands.
+
+            ## Acceptance criteria
+            - [ ] Define and document a signup/reservation API.
+            - [ ] Validate and normalize usernames on the server and enforce uniqueness atomically.
+            - [ ] Show success only after the backend confirms the reservation; handle taken names and network errors.
+            - [ ] Add rate limiting and tests for available, taken, invalid, and failed requests.
+            - [ ] Keep privileged credentials out of browser code.`
+              },
+              {
+                title: "Connect expert search to a maintained source of truth",
+                labels: ["priority/p1", "area/search", "type/production-readiness", "enhancement"],
+                body: `## Problem
+            The current search is a small in-page demo list, not a live expert catalogue.
+
+            ## Acceptance criteria
+            - [ ] Connect production search to an authoritative, permissioned profile source, or clearly mark search as demo-only.
+            - [ ] Define loading, empty, error, retry, and ranking behavior.
+            - [ ] Do not present stale demo profiles as real availability.
+            - [ ] Add tests for normal queries, no results, and service failure.`
+              },
+              {
+                title: "Add browser smoke tests for critical interactions",
+                labels: ["priority/p1", "area/automation", "type/production-readiness", "enhancement"],
+                body: `## Goal
+            Catch regressions before changes reach the deployed page. Existing issue #4 / PR #5 already track the product-navigation bug; do not duplicate that fix.
+
+            ## Acceptance criteria
+            - [ ] Run CI checks for pull requests and pushes to main.
+            - [ ] Test product navigation/accordion, search overlay, username form, FAQ, and mobile menu.
+            - [ ] Assert no uncaught browser errors, missing assets, or horizontal overflow at mobile and desktop widths.
+            - [ ] Include the issue #4 navigation behavior as a regression test.
+            - [ ] Document how to run checks locally.`
+              },
+              {
+                title: "Audit keyboard, screen-reader, and contrast accessibility",
+                labels: ["priority/p1", "area/accessibility", "type/production-readiness", "accessibility"],
+                body: `## Goal
+            Verify the whole page with keyboard-only use and assistive technology; target WCAG 2.2 AA.
+
+            ## Acceptance criteria
+            - [ ] Menus, accordions, carousels, search, and forms work by keyboard with visible focus.
+            - [ ] Overlay focus is managed and restored; Escape behavior is consistent.
+            - [ ] Names, roles, expanded states, and live messages are announced correctly.
+            - [ ] Check contrast, zoom/reflow, reading order, and reduced motion.
+            - [ ] Run an automated accessibility scan and document manual screen-reader testing.`
+              },
+              {
+                title: "Make the self-contained build reproducible and prevent asset drift",
+                labels: ["priority/p1", "area/performance", "type/production-readiness", "enhancement"],
+                body: `## Problem
+            index.html embeds the font and photos while those source files also exist in assets/. template.html contains placeholders, but the build is not reproducible from a checked-in command.
+
+            ## Acceptance criteria
+            - [ ] Choose one source of truth for markup and source assets.
+            - [ ] Add a deterministic build that preserves the offline, self-contained output if required; otherwise use only local self-hosted assets.
+            - [ ] Fail CI when generated output is stale or placeholders remain.
+            - [ ] Measure output size and verify no third-party network dependency is introduced.`
+              },
+              {
+                title: "Finalize the production domain and SEO/social metadata",
+                labels: ["priority/p2", "area/seo", "type/production-readiness", "documentation"],
+                body: `## Acceptance criteria
+            - [ ] Choose the canonical production domain and replace every guide.io placeholder consistently.
+            - [ ] Add canonical, Open Graph, and social-card metadata plus an approved share image.
+            - [ ] Add robots.txt and sitemap.xml after the domain is confirmed.
+            - [ ] Verify the page title, description, favicon, and share preview use production URLs only.`
+              },
+              {
+                title: "Publish privacy, terms, support, and security contact information",
+                labels: ["priority/p1", "area/privacy", "type/production-readiness", "documentation"],
+                body: `## Goal
+            Give users accurate trust information before collecting real account, payment, analytics, or personal data.
+
+            ## Acceptance criteria
+            - [ ] Publish a privacy notice describing actual data flows, retention, processors, and user contact rights.
+            - [ ] Publish applicable terms covering accounts, cancellations/refunds, and payment responsibilities.
+            - [ ] Provide working support and private vulnerability-reporting routes.
+            - [ ] Add consent and retention controls before enabling non-essential analytics.
+            - [ ] Keep demo signup, booking, search, and payment actions clearly identified as demonstrations until live.`
+              }
+            ];
+
+            // Create missing labels; never overwrite labels already present.
+            for (const label of labels) {
+              try {
+                await github.rest.issues.getLabel({ owner, repo, name: label.name });
+                core.info(`Label already exists: ${label.name}`);
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                await github.rest.issues.createLabel({ owner, repo, ...label });
+                core.info(`Created label: ${label.name}`);
+              }
+            }
+
+            // Reuse the milestone if it already exists.
+            const milestones = await github.paginate(github.rest.issues.listMilestones, {
+              owner, repo, state: "all", per_page: 100
+            });
+            let milestone = milestones.find(m => m.title.toLowerCase() === milestoneTitle.toLowerCase());
+            if (!milestone) {
+              const response = await github.rest.issues.createMilestone({
+                owner, repo, title: milestoneTitle,
+                description: "Prioritized work required to move the static demo toward production."
+              });
+              milestone = response.data;
+              core.info(`Created milestone: ${milestoneTitle}`);
+            }
+
+            // Issue listing also returns pull requests; ignore those and avoid duplicate titles.
+            const current = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: "all", per_page: 100
+            });
+            const existingTitles = new Set(
+              current.filter(item => !item.pull_request).map(item => item.title.trim().toLowerCase())
+            );
+            let created = 0;
+            for (const issue of issues) {
+              if (existingTitles.has(issue.title.trim().toLowerCase())) {
+                core.info(`Issue already exists; skipped: ${issue.title}`);
+                continue;
+              }
+              const response = await github.rest.issues.create({
+                owner, repo,
+                title: issue.title,
+                body: issue.body,
+                labels: issue.labels,
+                milestone: milestone.number
+              });
+              existingTitles.add(issue.title.trim().toLowerCase());
+              created += 1;
+              core.info(`Created issue #${response.data.number}: ${issue.title}`);
+            }
+
+            await core.summary
+              .addHeading("GuideMate tracker setup complete")
+              .addRaw(`Created ${created} missing issues and ensured ${labels.length} labels. Existing matching issues and labels were left unchanged.`)
+              .write();
