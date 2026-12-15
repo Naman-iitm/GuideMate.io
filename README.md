@@ -1,4 +1,6 @@
 # GuideMate
+<img width="2172" height="724" alt="GuideMate Target Navigation Logo" src="https://github.com/user-attachments/assets/8b5e2186-03d8-44a5-8b57-3ab3a15fe100" />
+
 
 > **Sell what your people ask for.** A marketing site for GuideMate — offer calls, CV reviews, guides and courses from one page at `guide.io/yourname`.
 
