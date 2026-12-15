@@ -285,7 +285,7 @@ h3{letter-spacing:-.02em}
 .offer{background:var(--cream-2)}
 .offer-grid{display:grid;grid-template-columns:1fr 1fr;max-width:var(--max);margin:0 auto}
 .offer-left{padding:clamp(24px,3.6vw,44px) var(--pad) clamp(40px,6vw,80px)}
-.acc-item{border-bottom:1px solid rgba(20,20,20,.12)}
+.acc-item{border-bottom:1px solid rgba(20,20,20,.12);scroll-margin-top:72px}
 .acc-item:first-child{border-top:1px solid transparent}
 .acc-head{
   display:flex;align-items:center;width:100%;text-align:left;gap:12px;
@@ -719,14 +719,14 @@ h3{letter-spacing:-.02em}
           <svg viewBox="0 0 12 12" fill="none"><path d="M2.4 4.4 6 8l3.6-3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="menu wide" id="dd-products">
-          <a href="#offers"><span class="mi">📹</span><span><b>Meetings</b><small>Calls from 5 minutes to 8 hours</small></span></a>
-          <a href="#offers"><span class="mi">🎤</span><span><b>Webinars</b><small>Teach a room live, paid or free</small></span></a>
-          <a href="#offers"><span class="mi">👥</span><span><b>Cohorts</b><small>Several live sessions, one price</small></span></a>
-          <a href="#offers"><span class="mi">🎓</span><span><b>Courses</b><small>Video lessons in modules</small></span></a>
-          <a href="#offers"><span class="mi">📦</span><span><b>Digital Products</b><small>Guides, templates and files</small></span></a>
-          <a href="#offers"><span class="mi">🎁</span><span><b>Packages</b><small>Bundle calls, DMs and products</small></span></a>
-          <a href="#offers"><span class="mi">⚡</span><span><b>Priority DM</b><small>Charge for answers in writing</small></span></a>
-          <a href="#offers"><span class="mi">🔁</span><span><b>Memberships</b><small>Monthly income by AutoPay</small></span></a>
+          <a href="#offer-meetings"><span class="mi">📹</span><span><b>Meetings</b><small>Calls from 5 minutes to 8 hours</small></span></a>
+          <a href="#offer-webinars"><span class="mi">🎤</span><span><b>Webinars</b><small>Teach a room live, paid or free</small></span></a>
+          <a href="#offer-cohorts"><span class="mi">👥</span><span><b>Cohorts</b><small>Several live sessions, one price</small></span></a>
+          <a href="#offer-courses"><span class="mi">🎓</span><span><b>Courses</b><small>Video lessons in modules</small></span></a>
+          <a href="#offer-digital"><span class="mi">📦</span><span><b>Digital Products</b><small>Guides, templates and files</small></span></a>
+          <a href="#offer-packages"><span class="mi">🎁</span><span><b>Packages</b><small>Bundle calls, DMs and products</small></span></a>
+          <a href="#offer-dm"><span class="mi">⚡</span><span><b>Priority DM</b><small>Charge for answers in writing</small></span></a>
+          <a href="#offer-memberships"><span class="mi">🔁</span><span><b>Memberships</b><small>Monthly income by AutoPay</small></span></a>
         </div>
       </div>
       <div class="navitem">
@@ -879,56 +879,56 @@ h3{letter-spacing:-.02em}
   <div class="offer-grid">
     <div class="offer-left">
       <div id="acc">
-        <div class="acc-item open" data-demo="meetings">
+        <div class="acc-item open" id="offer-meetings" data-demo="meetings">
           <button class="acc-head" aria-expanded="true">Meetings</button>
           <div class="acc-body"><div class="acc-inner">
             <p>Sell video calls, from 5 minutes to 8 hours, in the times you choose. Buyers pick a slot and pay.</p>
             <a class="btn btn-ink btn-sm" href="#start">Explore Meetings</a>
           </div></div>
         </div>
-        <div class="acc-item" data-demo="webinars">
+        <div class="acc-item" id="offer-webinars" data-demo="webinars">
           <button class="acc-head" aria-expanded="false">Webinars</button>
           <div class="acc-body"><div class="acc-inner">
             <p>Teach a room live, paid or free. Use your own link, or Guidemate’s Zoom Pro, which most accounts include.</p>
             <a class="btn btn-ink btn-sm" href="#start">Explore Webinars</a>
           </div></div>
         </div>
-        <div class="acc-item" data-demo="cohorts">
+        <div class="acc-item" id="offer-cohorts" data-demo="cohorts">
           <button class="acc-head" aria-expanded="false">Cohorts</button>
           <div class="acc-body"><div class="acc-inner">
             <p>Sell a program of several live sessions for one price. Add the recordings, free or as a paid add-on.</p>
             <a class="btn btn-ink btn-sm" href="#start">Explore Cohorts</a>
           </div></div>
         </div>
-        <div class="acc-item" data-demo="courses">
+        <div class="acc-item" id="offer-courses" data-demo="courses">
           <button class="acc-head" aria-expanded="false">Courses</button>
           <div class="acc-body"><div class="acc-inner">
             <p>Upload video lessons in modules. Mark any video chapter as a free preview. Learners see their progress chapter by chapter.</p>
             <a class="btn btn-ink btn-sm" href="#start">Explore Courses</a>
           </div></div>
         </div>
-        <div class="acc-item" data-demo="digital">
+        <div class="acc-item" id="offer-digital" data-demo="digital">
           <button class="acc-head" aria-expanded="false">Digital Products</button>
           <div class="acc-body"><div class="acc-inner">
             <p>Sell guides, templates and files. Buyers get them as soon as they pay.</p>
             <a class="btn btn-ink btn-sm" href="#start">Explore Digital Products</a>
           </div></div>
         </div>
-        <div class="acc-item" data-demo="packages">
+        <div class="acc-item" id="offer-packages" data-demo="packages">
           <button class="acc-head" aria-expanded="false">Packages</button>
           <div class="acc-body"><div class="acc-inner">
             <p>Bundle calls, Priority DMs, webinars and products for one price. Set how many months it lasts, or no limit.</p>
             <a class="btn btn-ink btn-sm" href="#start">Explore Packages</a>
           </div></div>
         </div>
-        <div class="acc-item" data-demo="dm">
+        <div class="acc-item" id="offer-dm" data-demo="dm">
           <button class="acc-head" aria-expanded="false">Priority DM</button>
           <div class="acc-body"><div class="acc-inner">
             <p>Charge for answers in writing. Set a reply time. If you miss it, the buyer gets a full refund.</p>
             <a class="btn btn-ink btn-sm" href="#start">Explore Priority DM</a>
           </div></div>
         </div>
-        <div class="acc-item" data-demo="memberships">
+        <div class="acc-item" id="offer-memberships" data-demo="memberships">
           <button class="acc-head" aria-expanded="false">Memberships</button>
           <div class="acc-body"><div class="acc-inner">
             <p>Members pay you every month by UPI AutoPay or card. Give them member posts, products and a discount on calls.</p>
@@ -1629,6 +1629,12 @@ h3{letter-spacing:-.02em}
   }
   accItems.forEach(function(it){
     it.querySelector('.acc-head').addEventListener('click',function(){ openAcc(it); });
+  });
+  $$('#dd-products a[href^="#offer-"]').forEach(function(link){
+    link.addEventListener('click',function(){
+      var item=$(link.getAttribute('href'));
+      if(item) openAcc(item);
+    });
   });
   openAcc(accItems[0]);
 
