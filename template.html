@@ -699,9 +699,32 @@ h3{letter-spacing:-.02em}
   .acc-head{font-size:1.15rem}
   .also ul{grid-template-columns:1fr}
 }
+
+.skip-link {
+  position: fixed;
+  z-index: 9999;
+  top: 0.75rem;
+  left: 0.75rem;
+  max-width: calc(100% - 1.5rem);
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 0.5rem;
+  transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus {
+  transform: none;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+main#top { scroll-margin-top: 6rem; }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#top">Skip to content</a>
 
 <!-- ================= HEADER ================= -->
 <header class="topbar">
@@ -771,7 +794,7 @@ h3{letter-spacing:-.02em}
   </div>
 </header>
 
-<main id="top">
+<main id="top" tabindex="-1">
 <!-- ================= HERO ================= -->
 <section class="hero">
   <div class="hero-mega">
